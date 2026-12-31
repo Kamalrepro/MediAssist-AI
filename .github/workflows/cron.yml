@@ -1,5 +1,6 @@
 # Free scheduler: sends due reminders every 15 minutes and applies the retention policy daily.
 # Repository secrets needed: API_URL (e.g. https://mediassist-api.onrender.com) and CRON_SECRET.
+# Until both secrets are set (guide Step 8), the job skips itself instead of failing.
 name: Scheduled jobs
 on:
   schedule:
@@ -9,9 +10,24 @@ on:
 jobs:
   run:
     runs-on: ubuntu-latest
+    env:
+      API_URL: ${{ secrets.API_URL }}
+      CRON_SECRET: ${{ secrets.CRON_SECRET }}
     steps:
+      - name: Check configuration
+        id: cfg
+        run: |
+          if [ -z "$API_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "::notice::API_URL or CRON_SECRET not set yet; skipping scheduled jobs."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Send due reminders
-        run: curl -fsS -X POST -H "X-Cron-Secret: ${{ secrets.CRON_SECRET }}" "${{ secrets.API_URL }}/api/internal/cron/send-reminders" --max-time 120
+        if: steps.cfg.outputs.ready == 'true'
+        run: |
+          curl -fsS -X POST -H "X-Cron-Secret: $CRON_SECRET" "$API_URL/api/internal/cron/send-reminders" --max-time 120
       - name: Retention policy (daily run only)
-        if: github.event.schedule == '30 20 * * *'
-        run: curl -fsS -X POST -H "X-Cron-Secret: ${{ secrets.CRON_SECRET }}" "${{ secrets.API_URL }}/api/internal/cron/retention" --max-time 120
+        if: steps.cfg.outputs.ready == 'true' && github.event.schedule == '30 20 * * *'
+        run: |
+          curl -fsS -X POST -H "X-Cron-Secret: $CRON_SECRET" "$API_URL/api/internal/cron/retention" --max-time 120
