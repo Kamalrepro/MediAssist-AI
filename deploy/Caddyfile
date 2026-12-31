@@ -1,0 +1,41 @@
+{$DOMAIN} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(self), geolocation=(self), microphone=()"
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://accounts.google.com; frame-src https://accounts.google.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+		-Server
+	}
+
+	# API: load-balanced across every "api" replica (Docker DNS returns one address per replica).
+	handle /api/* {
+		reverse_proxy {
+			dynamic a api 8000 {
+				refresh 10s
+			}
+			lb_policy least_conn
+			lb_retries 2
+			health_uri /api/health
+			health_interval 10s
+			health_timeout 3s
+			fail_duration 30s
+			header_up X-Real-IP {remote_host}
+		}
+	}
+
+	# Digital Asset Links for the Play Store app must be served as JSON.
+	handle /.well-known/assetlinks.json {
+		root * /srv/www
+		header Content-Type application/json
+		file_server
+	}
+
+	handle {
+		root * /srv/www
+		try_files {path} {path}/index.html /404.html
+		file_server
+	}
+}

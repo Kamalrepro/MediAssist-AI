@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "MediAssist AI",
+  "short_name": "MediAssist",
+  "description": "Understand prescriptions and lab reports, know your next steps, find doctors nearby.",
+  "start_url": "/dashboard/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f8fa",
+  "theme_color": "#1a4bb0",
+  "categories": ["medical", "health"],
+  "lang": "en-IN",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

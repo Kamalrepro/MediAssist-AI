@@ -1,0 +1,41 @@
+# Production stack for one server (VPS in India, e.g. AWS Lightsail/EC2 Mumbai, DigitalOcean Bangalore).
+#   docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env up -d --build --scale api=3
+# Caddy terminates HTTPS (automatic Let's Encrypt), serves the frontend and load-balances /api across the API
+# replicas with health checks. Redis shares rate limits between replicas. The database is managed (Neon/RDS).
+services:
+  caddy:
+    image: caddy:2.8-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../frontend/out:/srv/www:ro
+      - caddy_data:/data
+    depends_on: [api]
+  api:
+    build: ../backend
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      RATE_LIMIT_STORAGE_URI: redis://redis:6379/0
+      WEB_CONCURRENCY: "2"
+      RUN_MIGRATIONS: "0"
+    expose: ["8000"]
+    depends_on: [redis]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/api/health',timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru"]
+  clamav:
+    image: clamav/clamav:stable
+    restart: unless-stopped
+    profiles: ["scan"]   # enable with --profile scan and CLAMAV_HOST=clamav in .env (needs ~1.5 GB RAM)
+volumes:
+  caddy_data:

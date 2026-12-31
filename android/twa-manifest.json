@@ -1,0 +1,23 @@
+{
+  "packageId": "in.mediassist.app",
+  "host": "app.yourdomain.in",
+  "name": "MediAssist AI",
+  "launcherName": "MediAssist",
+  "display": "standalone",
+  "orientation": "portrait",
+  "themeColor": "#1A4BB0",
+  "navigationColor": "#1A4BB0",
+  "backgroundColor": "#F4F8FF",
+  "enableNotifications": true,
+  "startUrl": "/dashboard/",
+  "iconUrl": "https://app.yourdomain.in/icon-512.png",
+  "maskableIconUrl": "https://app.yourdomain.in/icon-maskable-512.png",
+  "webManifestUrl": "https://app.yourdomain.in/manifest.webmanifest",
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "signingKey": { "path": "./mediassist-upload.keystore", "alias": "mediassist" },
+  "fallbackType": "customtabs",
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "minSdkVersion": 21
+}

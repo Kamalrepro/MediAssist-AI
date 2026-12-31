@@ -1,0 +1,10 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html { -webkit-text-size-adjust: 100%; }
+body { @apply bg-sky-50 text-ink antialiased; font-size: 16px; }
+.scroll { overflow-x: auto; }
+:focus-visible { outline: 2px solid #2f6fe4; outline-offset: 2px; }
+.leaflet-container { font: inherit; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

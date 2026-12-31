@@ -1,0 +1,17 @@
+# Free scheduler: sends due reminders every 15 minutes and applies the retention policy daily.
+# Repository secrets needed: API_URL (e.g. https://mediassist-api.onrender.com) and CRON_SECRET.
+name: Scheduled jobs
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+    - cron: "30 20 * * *"   # 02:00 IST
+  workflow_dispatch:
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send due reminders
+        run: curl -fsS -X POST -H "X-Cron-Secret: ${{ secrets.CRON_SECRET }}" "${{ secrets.API_URL }}/api/internal/cron/send-reminders" --max-time 120
+      - name: Retention policy (daily run only)
+        if: github.event.schedule == '30 20 * * *'
+        run: curl -fsS -X POST -H "X-Cron-Secret: ${{ secrets.CRON_SECRET }}" "${{ secrets.API_URL }}/api/internal/cron/retention" --max-time 120
